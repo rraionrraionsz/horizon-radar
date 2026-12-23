@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import logging
 import os
 import pytest
 from datetime import datetime, timezone
@@ -36,6 +37,7 @@ from src.ai.summarizer import DailySummarizer
 
 _TEST_URL_ENV = "TEST_WEBHOOK_URL"
 _TEST_URL = "https://example.com/webhook"
+_DING_URL = "https://oapi.dingtalk.com/robot/send?access_token=mock-token"
 
 
 @pytest.fixture
@@ -1537,10 +1539,12 @@ class TestURLValidation:
 @pytest.fixture
 def notify(monkeypatch):
     """Exercise notify() with a controlled transport outcome, including raw redirects."""
-    monkeypatch.setenv(_TEST_URL_ENV, _TEST_URL)
-    notifier = WebhookNotifier(WebhookConfig(enabled=True, url_env=_TEST_URL_ENV), console=MagicMock())
+    monkeypatch.setenv("DINGTALK_WEBHOOK_SECRET", "SECmock-signing-key")
 
-    def send(outcome):
+    def send(outcome, *, url=_TEST_URL, platform="generic"):
+        monkeypatch.setenv(_TEST_URL_ENV, url)
+        config = WebhookConfig(enabled=True, url_env=_TEST_URL_ENV, platform=platform)
+        notifier = WebhookNotifier(config, console=MagicMock())
         with patch("src.services.webhook.safe_request", AsyncMock(side_effect=[outcome])) as request:
             result = _run_async(notifier.notify({"date": "2026-04-24"}))
         request.assert_awaited_once()
@@ -1550,6 +1554,53 @@ def notify(monkeypatch):
 
 
 class TestHTTPStatusHandling:
+    def test_dingtalk_integer_zero_is_success(self, notify, caplog):
+        caplog.set_level(logging.INFO)
+        response = httpx.Response(200, json={"errcode": 0, "errmsg": "private-body"})
+        result, printed = notify(response, url=_DING_URL, platform="dingtalk")
+        assert result.status == WebhookDeliveryStatus.SUCCESS
+        assert result.sent and result.status_code == 200
+        output = caplog.text + printed + str(result.to_dict())
+        assert "private-body" not in output and "mock-token" not in output
+
+    @pytest.mark.parametrize("body", [
+        "<html>private-body</html>", "OK", "", "{}", '{"code":0}', '[{"errcode":0}]',
+        "null", "false", "true", "0", '{"errcode":null}', '{"errcode":false}',
+        '{"errcode":true}', '{"errcode":0.0}', '{"errcode":"0"}',
+        '{"errcode":"private-body"}', '{"errcode":310000,"errmsg":"private-body"}',
+    ])
+    def test_dingtalk_rejects_invalid_or_negative_receipt(self, notify, caplog, body):
+        caplog.set_level(logging.DEBUG)
+        result, printed = notify(httpx.Response(200, text=body), url=_DING_URL, platform="dingtalk")
+        assert result.status == WebhookDeliveryStatus.PLATFORM_FAILURE
+        assert not result.sent and result.status_code == 200
+        assert result.detail and "DingTalk" in result.detail
+        if "310000" in body:
+            assert "errcode=310000" in result.detail
+        output = caplog.text + printed + str(result.to_dict())
+        for marker in ("private-body", "mock-token", "SECmock-signing-key", "sign=", "timestamp="):
+            assert marker not in output
+
+    @pytest.mark.parametrize("platform,url,body,expected", [
+        ("generic", _DING_URL, "OK", WebhookDeliveryStatus.PLATFORM_FAILURE),
+        ("generic", "https://example.com/robot/send", "OK", WebhookDeliveryStatus.SUCCESS),
+        ("generic", "https://oapi.dingtalk.com/other", "{}", WebhookDeliveryStatus.SUCCESS),
+        ("feishu", _TEST_URL, '{"code":0,"errcode":310000}', WebhookDeliveryStatus.SUCCESS),
+        ("feishu", _TEST_URL, '{"code":19001,"errcode":0}', WebhookDeliveryStatus.PLATFORM_FAILURE),
+    ])
+    def test_receipt_checks_are_endpoint_specific(self, notify, platform, url, body, expected):
+        result, _ = notify(httpx.Response(200, text=body), url=url, platform=platform)
+        assert result.status == expected
+
+    @pytest.mark.parametrize("outcome,expected", [
+        (httpx.Response(503, json={"errcode": 0}), WebhookDeliveryStatus.HTTP_FAILURE),
+        (httpx.ReadTimeout(_DING_URL), WebhookDeliveryStatus.NETWORK_FAILURE),
+    ])
+    def test_dingtalk_http_and_transport_failures(self, notify, caplog, outcome, expected):
+        result, printed = notify(outcome, url=_DING_URL, platform="dingtalk")
+        assert result.status == expected
+        assert "mock-token" not in caplog.text + printed + str(result.to_dict())
+
     @pytest.mark.parametrize("body", ['{"code":0,"msg":"ok"}', "OK", '[{"id": 123}]', '"accepted"', "null"])
     def test_2xx_success(self, notify, body):
         mime = "text/plain" if body == "OK" else "application/json"

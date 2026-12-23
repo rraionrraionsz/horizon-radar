@@ -47,6 +47,21 @@ def _ding_endpoint(url: str) -> bool:
             and parts.path == "/robot/send")
 
 
+def _ding_receipt_error(response: httpx.Response) -> str | None:
+    """The robot must explicitly acknowledge delivery with an integer zero."""
+    try:
+        data = response.json()
+    except (ValueError, RecursionError):
+        return "Invalid DingTalk JSON response"
+
+    errcode = data.get("errcode") if isinstance(data, dict) else None
+    if type(errcode) is not int:  # Both false and 0.0 compare equal to zero.
+        return "DingTalk response requires an integer errcode"
+    if errcode != 0:
+        return f"DingTalk error (errcode={errcode})"
+    return None
+
+
 def _sign_dingtalk(url: str) -> str:
     """Sign each outgoing DingTalk request, never a preview or another host."""
     if not _ding_endpoint(url):
@@ -526,7 +541,7 @@ class WebhookNotifier:
                     client, "POST" if body is not None else "GET",
                     _sign_dingtalk(request_url), headers=headers, **kwargs,
                 )
-            return self._handle_response_status(response, redact_url(request_url))
+            return self._handle_response_status(response, redact_url(request_url), ding=ding)
         except Exception as exc:
             status = WebhookDeliveryStatus.NETWORK_FAILURE
             if isinstance(exc, (httpx.InvalidURL, UnsafeURLError)):
@@ -584,7 +599,7 @@ class WebhookNotifier:
         return None
 
     def _handle_response_status(
-        self, response: httpx.Response, safe_url: str
+        self, response: httpx.Response, safe_url: str, *, ding: bool
     ) -> WebhookDeliveryResult:
         """Log and display HTTP response status by category.
 
@@ -596,7 +611,9 @@ class WebhookNotifier:
 
         if 200 <= status < 300:
             # Truncating JSON before parsing can hide a platform error.
-            error_hint = self._check_body_error_code(response.text)
+            error_hint = (
+                _ding_receipt_error(response) if ding else self._check_body_error_code(response.text)
+            )
             if error_hint:
                 error_hint = error_hint[:_MAX_RESPONSE_DETAIL_CHARS]
                 logger.warning(
