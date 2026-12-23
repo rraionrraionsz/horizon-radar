@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page.title | escape }} · {{ site.title }}</title>
+  <meta name="description" content="{{ site.description | escape }}">
+  <link rel="canonical" href="{{ page.url | absolute_url }}">
+  <link rel="alternate" type="application/rss+xml" title="{{ site.title }}" href="{{ '/feed.xml' | absolute_url }}">
+  <link rel="stylesheet" href="{{ '/radar.css' | relative_url }}">
+</head>
+<body>
+  <header>
+    <a class="brand" href="{{ '/' | relative_url }}"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15"/><circle cx="18" cy="18" r="9"/><path d="M2 18h32M18 18 29 7"/><circle cx="24" cy="12" r="2.6" fill="currentColor"/></svg>Horizon Radar</a>
+    <nav aria-label="站点导航"><a href="{{ '/feed.xml' | relative_url }}">订阅 RSS</a><a href="https://github.com/rraionrraionsz/horizon-radar">GitHub ↗</a></nav>
+  </header>
+  <main>
+    {% if page.date %}<a class="back" href="{{ '/' | relative_url }}">← 全部日报</a><h1>{{ page.title | escape }}</h1>{% endif %}
+    {{ content }}
+  </main>
+  <footer>基于 <a href="https://github.com/Thysrael/Horizon">Thysrael / Horizon</a> 构建，感谢开源贡献者与各位原作者。<a href="https://github.com/rraionrraionsz/horizon-radar/blob/main/LICENSE">MIT 许可</a></footer>
+</body>
+</html>
