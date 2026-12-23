@@ -1,0 +1,34 @@
+:root { color-scheme: light; --ink: #142c37; --teal: #006c62; --muted: #50656d; --line: #d4dfdb; }
+* { box-sizing: border-box; }
+body { background: #f9fbf8; color: var(--ink); margin: auto; max-width: 58rem; padding: 0 5%; font: 1rem/1.85 system-ui, sans-serif; overflow-wrap: anywhere; }
+a { color: var(--teal); text-underline-offset: .24em; }
+header, .brand, nav, .issue { display: flex; align-items: center; gap: 1.2rem; }
+header, .issue { justify-content: space-between; padding: 1.45rem 0; border-bottom: 1px solid var(--line); }
+header a, .issue { text-decoration: none; }
+a:hover { text-decoration: underline; }
+.brand { font-size: 1.2rem; font-weight: 760; gap: .55rem; color: var(--ink); }
+.brand svg { width: 2rem; color: var(--teal); stroke: currentColor; stroke-width: 1.7; fill: none; }
+nav, footer, .eyebrow, .back { font-size: .88rem; }
+main { padding: 3.2rem 0; }
+h1, h2, h3 { line-height: 1.38; }
+h1 { font-size: clamp(1.9rem, 5vw, 2.9rem); margin: .6rem 0; letter-spacing: -.035em; }
+h2 { margin-top: 2.4rem; }
+.lead p, dd, footer, .archive p { color: var(--muted); }
+.lead p { max-width: 34em; font-size: 1.1rem; }
+.eyebrow, time { color: var(--teal); font: 600 .88rem/1.6 ui-monospace, monospace; letter-spacing: .06em; }
+.topics { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.4rem 2rem; margin: 2.4rem 0 3.2rem; }
+.topics div { border-top: 2px solid var(--teal); padding-top: .8rem; }
+dt { font-weight: 700; }
+dd { margin: 0; font-size: .94rem; }
+.issue { padding: .85rem 0; }
+hr, footer { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; padding-top: 1.35rem; }
+pre { overflow-x: auto; }
+img { max-width: 100%; }
+@media (max-width: 36rem) {
+  .topics { grid-template-columns: 1fr; gap: 1rem; }
+  .brand { font-size: 1rem; }
+  .brand svg { width: 1.5rem; }
+  header, nav { gap: .6rem; }
+  nav { font-size: .8rem; }
+  main { padding: 2.2rem 0; }
+}

@@ -1,0 +1,44 @@
+{
+  "id": "ai-saas-engineering",
+  "name": "AI SaaS & Software Engineering",
+  "display_names": {
+    "zh": "AI × SaaS 与大型代码工程化"
+  },
+  "match": "match.md",
+  "analysis": "analysis.md",
+  "enrichment": {
+    "prompt": "enrichment.md",
+    "blocks": [
+      {
+        "id": "summary",
+        "type": "section",
+        "tools": [],
+        "primary": true
+      },
+      {
+        "id": "background",
+        "type": "section",
+        "tools": [
+          "history_search"
+        ]
+      },
+      {
+        "id": "impact",
+        "type": "section",
+        "tools": [],
+        "optional": true
+      },
+      {
+        "id": "community_discussion",
+        "type": "section",
+        "tools": [],
+        "optional": true
+      }
+    ]
+  },
+  "content": {
+    "analysis_max_chars": 2400,
+    "enrichment_max_chars": 10000,
+    "sampling": "head-middle-tail"
+  }
+}

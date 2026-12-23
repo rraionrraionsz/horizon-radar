@@ -1,0 +1,269 @@
+{
+  "ai": {
+    "models": [
+      {
+        "provider": "openai",
+        "model": "gpt-5.4-mini",
+        "api_key_env": "OPENAI_API_KEY"
+      },
+      {
+        "provider": "gemini",
+        "model": "gemini-3.8-flash",
+        "api_key_env": "GEMINI_API_KEY"
+      }
+    ],
+    "languages": [
+      "zh"
+    ],
+    "temperature": 1.0,
+    "max_tokens": 8192,
+    "throttle_sec": 1,
+    "analysis_concurrency": 3,
+    "enrichment_concurrency": 2
+  },
+  "processing": {
+    "profiles_dir": "profiles",
+    "default_profile": "ai-saas-engineering",
+    "profile_settings": {
+      "ai-saas-engineering": {
+        "threshold": 7.0,
+        "topic_dedup": true
+      },
+      "ai-tools-parallel": {
+        "threshold": 7.0,
+        "topic_dedup": true
+      }
+    }
+  },
+  "collection": {
+    "time_window_hours": 24
+  },
+  "sources": {
+    "hackernews": {
+      "enabled": true,
+      "fetch_top_stories": 40,
+      "min_score": 80,
+      "category": "code-engineering",
+      "profile": [
+        "ai-saas-engineering",
+        "ai-tools-parallel"
+      ]
+    },
+    "github": [
+      {
+        "type": "repo_releases",
+        "owner": "better-auth",
+        "repo": "better-auth",
+        "enabled": true,
+        "category": "ai-saas",
+        "profile": "ai-saas-engineering"
+      },
+      {
+        "type": "repo_releases",
+        "owner": "stripe",
+        "repo": "stripe-node",
+        "enabled": true,
+        "category": "ai-saas",
+        "profile": "ai-saas-engineering"
+      },
+      {
+        "type": "repo_releases",
+        "owner": "bmad-code-org",
+        "repo": "BMAD-METHOD",
+        "enabled": true,
+        "category": "code-engineering",
+        "profile": "ai-saas-engineering"
+      },
+      {
+        "type": "repo_releases",
+        "owner": "openai",
+        "repo": "codex",
+        "enabled": true,
+        "category": "ai-tools",
+        "profile": "ai-tools-parallel"
+      },
+      {
+        "type": "repo_releases",
+        "owner": "anthropics",
+        "repo": "claude-code",
+        "enabled": true,
+        "category": "ai-tools",
+        "profile": "ai-tools-parallel"
+      },
+      {
+        "type": "repo_releases",
+        "owner": "earendil-works",
+        "repo": "pi",
+        "enabled": true,
+        "category": "ai-tools",
+        "profile": "ai-tools-parallel"
+      },
+      {
+        "type": "repo_releases",
+        "owner": "modelcontextprotocol",
+        "repo": "servers",
+        "enabled": true,
+        "category": "ai-tools",
+        "profile": "ai-tools-parallel"
+      },
+      {
+        "type": "repo_releases",
+        "owner": "anthropics",
+        "repo": "claude-agent-sdk-python",
+        "enabled": true,
+        "category": "ai-parallel",
+        "profile": "ai-tools-parallel"
+      },
+      {
+        "type": "repo_releases",
+        "owner": "langchain-ai",
+        "repo": "langgraph",
+        "enabled": true,
+        "category": "ai-parallel",
+        "profile": "ai-tools-parallel"
+      },
+      {
+        "type": "repo_releases",
+        "owner": "gitbutlerapp",
+        "repo": "gitbutler",
+        "enabled": true,
+        "category": "ai-parallel",
+        "profile": "ai-tools-parallel"
+      }
+    ],
+    "rss": [
+      {
+        "name": "WorkOS",
+        "url": "https://workos.com/blog/rss.xml",
+        "enabled": true,
+        "category": "ai-saas",
+        "profile": "ai-saas-engineering"
+      },
+      {
+        "name": "Stripe",
+        "url": "https://stripe.com/blog/feed.rss",
+        "enabled": true,
+        "category": "ai-saas",
+        "profile": "ai-saas-engineering"
+      },
+      {
+        "name": "Supabase",
+        "url": "https://supabase.com/rss.xml",
+        "enabled": true,
+        "category": "ai-saas",
+        "profile": "ai-saas-engineering"
+      },
+      {
+        "name": "Martin Fowler",
+        "url": "https://martinfowler.com/feed.atom",
+        "enabled": true,
+        "category": "code-engineering",
+        "profile": "ai-saas-engineering"
+      },
+      {
+        "name": "Sean Goedecke",
+        "url": "https://www.seangoedecke.com/rss.xml",
+        "enabled": true,
+        "category": "code-engineering",
+        "profile": "ai-saas-engineering"
+      },
+      {
+        "name": "GitHub Blog",
+        "url": "https://blog.github.com/feed/",
+        "enabled": true,
+        "category": "code-engineering",
+        "profile": "ai-saas-engineering"
+      },
+      {
+        "name": "Simon Willison",
+        "url": "https://simonwillison.net/atom/everything/",
+        "enabled": true,
+        "category": "ai-tools",
+        "profile": "ai-tools-parallel"
+      },
+      {
+        "name": "Model Context Protocol",
+        "url": "https://blog.modelcontextprotocol.io/index.xml",
+        "enabled": true,
+        "category": "ai-tools",
+        "profile": "ai-tools-parallel"
+      },
+      {
+        "name": "LangChain",
+        "url": "https://www.langchain.com/blog/rss.xml",
+        "enabled": true,
+        "category": "ai-parallel",
+        "profile": "ai-tools-parallel"
+      },
+      {
+        "name": "GitKraken",
+        "url": "https://www.gitkraken.com/feed",
+        "enabled": true,
+        "category": "ai-parallel",
+        "profile": "ai-tools-parallel"
+      }
+    ],
+    "reddit": {
+      "enabled": false
+    },
+    "telegram": {
+      "enabled": false
+    }
+  },
+  "digest": {
+    "group_by": "category",
+    "max_items": 15,
+    "history_days": 7,
+    "profile_order": [
+      "ai-saas-engineering",
+      "ai-tools-parallel"
+    ],
+    "category_groups": {
+      "ai-saas": {
+        "name": "AI × SaaS",
+        "categories": [
+          "ai-saas"
+        ],
+        "limit": 4
+      },
+      "code-engineering": {
+        "name": "大型代码工程化",
+        "categories": [
+          "code-engineering"
+        ],
+        "limit": 4
+      },
+      "ai-tools": {
+        "name": "AI 工具工作流",
+        "categories": [
+          "ai-tools"
+        ],
+        "limit": 4
+      },
+      "ai-parallel": {
+        "name": "多任务并行",
+        "categories": [
+          "ai-parallel"
+        ],
+        "limit": 3
+      }
+    }
+  },
+  "webhook": {
+    "enabled": true,
+    "url_env": "DINGTALK_WEBHOOK_URL",
+    "platform": "dingtalk",
+    "delivery": "summary",
+    "layout": "markdown",
+    "languages": [
+      "zh"
+    ],
+    "request_body": {
+      "msgtype": "markdown",
+      "markdown": {
+        "title": "Horizon #{date} 工程日报",
+        "text": "Horizon #{date} 工程日报\n\n#{summary?limit=12000&split=---}\n\n[阅读当日完整日报](https://rraionrraionsz.github.io/horizon-radar/daily/#{date}/)"
+      }
+    }
+  }
+}

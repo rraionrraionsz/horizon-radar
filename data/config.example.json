@@ -1,0 +1,94 @@
+{
+  "ai": {
+    "provider": "openai",
+    "model": "gpt-5.6-sol",
+    "api_key_env": "OPENAI_API_KEY",
+    "temperature": 0.3,
+    "max_tokens": 4096,
+    "throttle_sec": 0,
+    "analysis_concurrency": 1,
+    "enrichment_concurrency": 1
+  },
+  "sources": {
+    "rss": [
+      {
+        "name": "WorkOS",
+        "url": "https://workos.com/blog/rss.xml",
+        "enabled": true,
+        "category": "ai-saas",
+        "profile": "ai-saas-engineering"
+      },
+      {
+        "name": "Stripe",
+        "url": "https://stripe.com/blog/feed.rss",
+        "enabled": true,
+        "category": "ai-saas",
+        "profile": "ai-saas-engineering"
+      }
+    ],
+    "hackernews": {
+      "enabled": false
+    },
+    "reddit": {
+      "enabled": false
+    },
+    "telegram": {
+      "enabled": false
+    }
+  },
+  "digest": {
+    "group_by": "category",
+    "max_items": 15,
+    "profile_order": [
+      "ai-saas-engineering",
+      "ai-tools-parallel"
+    ],
+    "category_groups": {
+      "ai-saas": {
+        "name": "AI × SaaS",
+        "categories": [
+          "ai-saas"
+        ],
+        "limit": 4
+      },
+      "code-engineering": {
+        "name": "大型代码工程化",
+        "categories": [
+          "code-engineering"
+        ],
+        "limit": 4
+      },
+      "ai-tools": {
+        "name": "AI 工具工作流",
+        "categories": [
+          "ai-tools"
+        ],
+        "limit": 4
+      },
+      "ai-parallel": {
+        "name": "多任务并行",
+        "categories": [
+          "ai-parallel"
+        ],
+        "limit": 3
+      }
+    }
+  },
+  "webhook": {
+    "enabled": false,
+    "url_env": "DINGTALK_WEBHOOK_URL",
+    "platform": "dingtalk",
+    "delivery": "summary",
+    "layout": "markdown",
+    "languages": [
+      "zh"
+    ],
+    "request_body": {
+      "msgtype": "markdown",
+      "markdown": {
+        "title": "Horizon #{date} 工程日报",
+        "text": "Horizon #{date} 工程日报\n\n#{summary?limit=12000&split=---}\n\n[阅读当日完整日报](https://rraionrraionsz.github.io/horizon-radar/daily/#{date}/)"
+      }
+    }
+  }
+}

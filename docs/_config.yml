@@ -1,0 +1,15 @@
+title: Horizon Radar
+description: AI × SaaS、大型代码工程化、AI 工具与多任务并行的中文工程日报
+url: "https://rraionrraionsz.github.io"
+baseurl: "/horizon-radar"
+lang: zh-CN
+markdown: kramdown
+permalink: /daily/:year-:month-:day/
+future: true
+timezone: UTC
+defaults:
+  - scope:
+      path: ""
+      type: posts
+    values:
+      layout: default
