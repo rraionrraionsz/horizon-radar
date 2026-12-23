@@ -51,7 +51,7 @@ def _sign_dingtalk(url: str) -> str:
     """Sign each outgoing DingTalk request, never a preview or another host."""
     if not _ding_endpoint(url):
         return url
-    secret = os.getenv("DINGTALK_SECRET", "").strip()
+    secret = os.getenv("DINGTALK_WEBHOOK_SECRET", "").strip()
     if not secret:
         return url
     if not secret.startswith("SEC") or len(secret) <= 3:

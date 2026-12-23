@@ -51,8 +51,8 @@ def check_public_tree(root: Path) -> None:
     if not root.is_dir():
         raise ValueError("Missing Pages input")
     blocked = [os.getenv(name, "").strip() for name in (
-        "OPENAI_API_KEY", "GEMINI_API_KEY", "GITHUB_TOKEN", "DINGTALK_SECRET",
-        "DINGTALK_WEBHOOK_URL",
+        "OPENAI_API_KEY", "GOOGLE_API_KEY", "GITHUB_TOKEN", "DINGTALK_WEBHOOK_SECRET",
+        "HORIZON_WEBHOOK_URL",
     )]
     if blocked[-1]:
         try:

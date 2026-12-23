@@ -9,7 +9,7 @@
       {
         "provider": "gemini",
         "model": "gemini-3.8-flash",
-        "api_key_env": "GEMINI_API_KEY"
+        "api_key_env": "GOOGLE_API_KEY"
       }
     ],
     "languages": [
@@ -251,7 +251,7 @@
   },
   "webhook": {
     "enabled": true,
-    "url_env": "DINGTALK_WEBHOOK_URL",
+    "url_env": "HORIZON_WEBHOOK_URL",
     "platform": "dingtalk",
     "delivery": "summary",
     "layout": "markdown",
@@ -262,7 +262,7 @@
       "msgtype": "markdown",
       "markdown": {
         "title": "Horizon #{date} 工程日报",
-        "text": "Horizon #{date} 工程日报\n\n#{summary?limit=12000&split=---}\n\n[阅读当日完整日报](https://rraionrraionsz.github.io/horizon-radar/daily/#{date}/)"
+        "text": "Horizon #{date} 工程日报\n\n#{summary?limit=12000&split=---}\n\n[阅读当日完整日报](https://rraionrraionsz.github.io/horizon-radar/daily/#{date}/) · [日报首页](https://rraionrraionsz.github.io/horizon-radar/)"
       }
     }
   }

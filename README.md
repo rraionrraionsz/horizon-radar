@@ -20,21 +20,21 @@
 | 名称 | 用途 |
 | --- | --- |
 | `OPENAI_API_KEY` | 主模型 [gpt-5.4-mini](https://developers.openai.com/api/docs/models/gpt-5.4-mini)，使用 OpenAI API 密钥 |
-| `GEMINI_API_KEY` | 备用模型 [gemini-3.8-flash](https://ai.google.dev/gemini-api/docs/models/gemini-3.8-flash)，使用 Gemini API 密钥 |
-| `DINGTALK_WEBHOOK_URL` | 可选。钉钉自定义机器人给出的完整 HTTPS 地址，包含 access_token。留空只发布网页和 RSS |
-| `DINGTALK_SECRET` | 可选。加签模式填写完整的 SEC 开头密钥。关键词模式留空，并在机器人安全设置中添加关键词 `Horizon` |
+| `GOOGLE_API_KEY` | 备用模型 [gemini-3.8-flash](https://ai.google.dev/gemini-api/docs/models/gemini-3.8-flash)，使用 Gemini API 密钥 |
+| `HORIZON_WEBHOOK_URL` | 可选。钉钉自定义机器人给出的完整 HTTPS 地址，包含 access_token。留空只发布网页和 RSS |
+| `DINGTALK_WEBHOOK_SECRET` | 可选。加签模式填写完整的 SEC 开头密钥。关键词模式留空，并在机器人安全设置中添加关键词 `Horizon` |
 | `GITHUB_TOKEN` | GitHub Actions 自动提供，供 Releases 读取和归档使用，无需手动创建 |
 
 模型密钥至少填一个。运行时 [配置脚本](scripts/prepare_ci_config.py) 会从 [模板](data/config.github.json) 移除密钥缺失、空白或含空白的模型，两个都无效时明确退出。生成的 `data/config.json` 仅保存环境变量名。离线检查无法判断账户是否有权限、余额或可用配额。
 
-[模型客户端](src/ai/client.py) 按 `ai.models` 的顺序逐次尝试。两把密钥都有时先请求 OpenAI，遇到网络错误、限流、鉴权或额度错误、服务端错误或空响应时尝试 Gemini。单独填写 Gemini 时直接使用它。请求参数错误或模型不存在等错误通常不会触发回退。
+[模型客户端](src/ai/client.py) 按 `ai.models` 的顺序逐次尝试。两把密钥都有时先请求 OpenAI，遇到网络错误、限流、鉴权或额度错误、服务端错误或空响应时尝试 Gemini。仅设置 `GOOGLE_API_KEY` 时直接使用 Gemini。上述变量名同时适用于 GitHub Actions 和本地脚本，无需额外配置别名。请求参数错误或模型不存在等错误通常不会触发回退。
 
 ## 手动首跑
 
 1. 确认 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**。站点首次部署只发布首页和空 RSS，无需密钥。使用自己创建的副本时，先调整站点地址、模板链接与工作流提交身份，再推送站点文件以建立 `gh-pages` 分支。
 2. 建议先只配置一把模型密钥，留空钉钉地址。进入 **Actions → Daily Horizon Summary → Run workflow**，选择 `main`，`hours` 保留 **24** 或输入 1 到 168 的整数。点击运行会调用真实模型，可能产生费用。
 3. 在运行记录检查生成、归档、站点构建和部署。打开首页、当期链接及 RSS 核对。没有新候选时保留历史。模型配置失败时不会替换已有站点。
-4. 确认公开内容后再启用钉钉。每次运行生成新日报时会向配置的群发送一条中文 Markdown。同一天重跑会更新同一日期的页面，可能再次发送。按[钉钉安全设置](https://open.dingtalk.com/document/dingstart/customize-robot-security-settings)选择关键词或加签。加签仅对官方机器人端点生效，每次发送重新计算毫秒时间戳和签名。通知失败不阻断部署。
+4. 确认公开内容后再启用钉钉。每次运行生成新日报时会向配置的群发送一条中文 Markdown。同一天重跑会更新同一日期的页面，可能再次发送。按[钉钉安全设置](https://open.dingtalk.com/document/dingstart/customize-robot-security-settings)选择关键词或加签。加签仅对官方机器人端点生效，每次发送重新计算毫秒时间戳和签名。通知失败不阻断部署。消息正文使用 `#{summary?limit=12000&split=---}` 分段截取，并附当期原文和[日报首页](https://rraionrraionsz.github.io/horizon-radar/)链接。
 
 ## 发布与去重
 
@@ -51,12 +51,12 @@
 ```bash
 uv sync --frozen --extra dev
 uv run --frozen --extra dev pytest
-export OPENAI_API_KEY=mock
-export DINGTALK_WEBHOOK_URL='https://oapi.dingtalk.com/robot/send?access_token=mock'
+export GOOGLE_API_KEY=mock-google
+export HORIZON_WEBHOOK_URL='https://oapi.dingtalk.com/robot/send?access_token=mock'
 python scripts/prepare_ci_config.py
 uv run --frozen horizon-webhook --dry-run
 python scripts/pages.py check docs
-unset OPENAI_API_KEY DINGTALK_WEBHOOK_URL
+unset GOOGLE_API_KEY HORIZON_WEBHOOK_URL
 ```
 
 ## 致谢与许可
