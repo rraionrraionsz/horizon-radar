@@ -69,7 +69,7 @@ jobs:
         if: github.event_name != 'push'
         run: python scripts/pages.py restore archive
 
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         if: github.event_name != 'push'
         with:
           version: '0.14.0'
@@ -115,7 +115,7 @@ jobs:
           ref: gh-pages
           path: published
           persist-credentials: false
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@v6
       - uses: actions/jekyll-build-pages@v1
         with:
           source: ./published
@@ -131,7 +131,7 @@ jobs:
             day=$(basename "$post" -summary-zh.md)
             test -s "_site/daily/$day/index.html"
           done
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: ./_site
 
@@ -154,5 +154,5 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/deploy-pages@v4
+      - uses: actions/deploy-pages@v5
         id: deployment
